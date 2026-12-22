@@ -16,6 +16,7 @@ public final class ImmediateBatchConfig {
     public static final ForgeConfigSpec.BooleanValue TEXT_BATCHING;
 
     public static final ForgeConfigSpec.BooleanValue AE2_TEXT_BATCHING;
+    public static final ForgeConfigSpec.BooleanValue AE2_ITEM_BATCHING;
 
     static {
         ForgeConfigSpec.Builder builder =
@@ -67,6 +68,15 @@ public final class ImmediateBatchConfig {
                 )
                 .define("text_batching", true);
 
+        AE2_ITEM_BATCHING = builder
+        .comment(
+                "Enable Applied Energistics 2 item batching.",
+                "Groups compatible terminal item models.",
+                "Experimental optimization.",
+                "Recommended alongside AE2 text batching."
+        )
+        .define("item_batching", true);
+
         builder.pop();
 
         SPEC = builder.build();
@@ -100,6 +110,11 @@ public final class ImmediateBatchConfig {
     public static boolean isAE2TextBatchingEnabled() {
         return ENABLED.get()
                 && AE2_TEXT_BATCHING.get();
+    }
+
+    public static boolean isAE2ItemBatchingEnabled() {
+        return ENABLED.get()
+            && AE2_ITEM_BATCHING.get();
     }
 
     private ImmediateBatchConfig() {
