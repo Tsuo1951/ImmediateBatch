@@ -31,4 +31,5 @@ jobs:
         with:
           path: build/libs/immediatebatch-*.jar
           archive: false
+          retention-days: 1
           if-no-files-found: error
