@@ -12,8 +12,12 @@ public final class ImmediateBatchConfig {
     public static final ForgeConfigSpec.BooleanValue FOOD_BATCHING;
     public static final ForgeConfigSpec.BooleanValue ARMOR_BATCHING;
 
+    public static final ForgeConfigSpec.BooleanValue ITEM_BATCHING;
+    public static final ForgeConfigSpec.BooleanValue TEXT_BATCHING;
+
     static {
-        ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
+        ForgeConfigSpec.Builder builder =
+                new ForgeConfigSpec.Builder();
 
         builder.push("general");
 
@@ -39,6 +43,26 @@ public final class ImmediateBatchConfig {
 
         builder.pop();
 
+        builder.push("inventory");
+
+        ITEM_BATCHING = builder
+                .comment(
+                        "Enable inventory item batching.",
+                        "Groups compatible item models.",
+                        "Experimental optimization."
+                )
+                .define("item_batching", true);
+
+        TEXT_BATCHING = builder
+                .comment(
+                        "Enable inventory text batching.",
+                        "Groups compatible item stack counts.",
+                        "Experimental optimization."
+                )
+                .define("text_batching", true);
+
+        builder.pop();
+
         SPEC = builder.build();
     }
 
@@ -55,6 +79,16 @@ public final class ImmediateBatchConfig {
     public static boolean isArmorBatchingEnabled() {
         return isHudBatchingEnabled()
                 && ARMOR_BATCHING.get();
+    }
+
+    public static boolean isItemBatchingEnabled() {
+        return ENABLED.get()
+                && ITEM_BATCHING.get();
+    }
+
+    public static boolean isTextBatchingEnabled() {
+        return ENABLED.get()
+                && TEXT_BATCHING.get();
     }
 
     private ImmediateBatchConfig() {
