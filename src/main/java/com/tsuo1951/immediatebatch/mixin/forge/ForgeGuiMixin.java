@@ -1,5 +1,6 @@
 package com.tsuo1951.immediatebatch.mixin.forge;
 
+import com.tsuo1951.immediatebatch.config.ImmediateBatchConfig;
 import com.tsuo1951.immediatebatch.render.AdaptiveHudBatch;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
@@ -21,7 +22,9 @@ public abstract class ForgeGuiMixin {
             GuiGraphics graphics,
             CallbackInfo ci
     ) {
-        AdaptiveHudBatch.begin(graphics);
+        if (ImmediateBatchConfig.isFoodBatchingEnabled()) {
+            AdaptiveHudBatch.begin(graphics);
+        }
     }
 
     @Inject(
@@ -34,7 +37,9 @@ public abstract class ForgeGuiMixin {
             int height,
             CallbackInfo ci
     ) {
-        AdaptiveHudBatch.begin(graphics);
+        if (ImmediateBatchConfig.isArmorBatchingEnabled()) {
+            AdaptiveHudBatch.begin(graphics);
+        }
     }
 
     @Inject(
