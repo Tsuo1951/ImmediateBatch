@@ -12,151 +12,108 @@ import org.joml.Matrix4f;
 
 public final class AdaptiveHudBatch {
 
-    private static final int MAX_QUADS = 256;
-    private static final int BUFFER_SIZE = 32768;
+    private static final float UV_SCALE = 1.0F / 256.0F;
 
-    private static final BufferBuilder BUFFER =
-            new BufferBuilder(BUFFER_SIZE);
+    private BufferBuilder buffer;
+    private ResourceLocation texture;
 
-    private static GuiGraphics activeGraphics;
-    private static ResourceLocation currentTexture;
+    private boolean enabled;
 
-    private static boolean active;
-    private static boolean building;
-
-    private static int quadCount;
-
-    private static long totalQuads;
-    private static long totalDrawCalls;
-    private static long totalTextureSwitches;
-
-    private AdaptiveHudBatch() {
-    }
-
-    public static void begin(GuiGraphics graphics) {
-        if (active) {
-            end();
+    public void begin(boolean enabled) {
+        if (texture != null) {
+            buffer.end().release();
+            texture = null;
         }
 
-        active = true;
-        activeGraphics = graphics;
-        currentTexture = null;
-        quadCount = 0;
+        this.enabled = enabled;
     }
 
-    public static boolean isActive(GuiGraphics graphics) {
-        return active && activeGraphics == graphics;
-    }
-
-    public static void draw(
+    public void blit(
             GuiGraphics graphics,
-            ResourceLocation texture,
-            int x1,
-            int x2,
-            int y1,
-            int y2,
-            int z,
-            float u1,
-            float u2,
-            float v1,
-            float v2
+            ResourceLocation next,
+            int x,
+            int y,
+            int u,
+            int v,
+            int width,
+            int height
     ) {
-        if (building && !texture.equals(currentTexture)) {
-            flush();
-            totalTextureSwitches++;
+        if (!enabled) {
+            graphics.blit(
+                    next,
+                    x,
+                    y,
+                    u,
+                    v,
+                    width,
+                    height
+            );
+            return;
         }
 
-        if (quadCount >= MAX_QUADS) {
+        if (texture != next) {
             flush();
-        }
 
-        if (!building) {
-            currentTexture = texture;
+            if (buffer == null) {
+                buffer = new BufferBuilder(2048);
+            }
 
-            BUFFER.begin(
+            buffer.begin(
                     VertexFormat.Mode.QUADS,
                     DefaultVertexFormat.POSITION_TEX
             );
 
-            building = true;
+            texture = next;
         }
 
-        Matrix4f matrix = graphics.pose().last().pose();
+        Matrix4f pose = graphics.pose().last().pose();
 
-        BUFFER.vertex(matrix, x1, y1, z)
+        float u0 = u * UV_SCALE;
+        float v0 = v * UV_SCALE;
+
+        float u1 = (u + width) * UV_SCALE;
+        float v1 = (v + height) * UV_SCALE;
+
+        int right = x + width;
+        int bottom = y + height;
+
+        buffer.vertex(pose, x, y, 0)
+                .uv(u0, v0)
+                .endVertex();
+
+        buffer.vertex(pose, x, bottom, 0)
+                .uv(u0, v1)
+                .endVertex();
+
+        buffer.vertex(pose, right, bottom, 0)
                 .uv(u1, v1)
                 .endVertex();
 
-        BUFFER.vertex(matrix, x1, y2, z)
-                .uv(u1, v2)
+        buffer.vertex(pose, right, y, 0)
+                .uv(u1, v0)
                 .endVertex();
-
-        BUFFER.vertex(matrix, x2, y2, z)
-                .uv(u2, v2)
-                .endVertex();
-
-        BUFFER.vertex(matrix, x2, y1, z)
-                .uv(u2, v1)
-                .endVertex();
-
-        quadCount++;
-        totalQuads++;
     }
 
-    public static void flush() {
-        if (!building) {
+    public void end() {
+        enabled = false;
+        flush();
+    }
+
+    private void flush() {
+        if (texture == null) {
             return;
         }
 
-        RenderSystem.setShaderTexture(0, currentTexture);
+        RenderSystem.setShaderTexture(0, texture);
+
         RenderSystem.setShader(
                 GameRenderer::getPositionTexShader
         );
 
-        BufferBuilder.RenderedBuffer renderedBuffer =
-                BUFFER.end();
+        BufferBuilder.RenderedBuffer data = buffer.end();
 
-        building = false;
-        quadCount = 0;
-        currentTexture = null;
+        texture = null;
 
-        BufferUploader.drawWithShader(renderedBuffer);
-
-        totalDrawCalls++;
-    }
-
-    public static void end() {
-        if (!active) {
-            return;
-        }
-
-        try {
-            flush();
-        } finally {
-            active = false;
-            activeGraphics = null;
-        }
-    }
-
-    public static long getTotalQuads() {
-        return totalQuads;
-    }
-
-    public static long getTotalDrawCalls() {
-        return totalDrawCalls;
-    }
-
-    public static long getTotalTextureSwitches() {
-        return totalTextureSwitches;
-    }
-
-    public static long getSavedDrawCalls() {
-        return Math.max(0L, totalQuads - totalDrawCalls);
-    }
-
-    public static void resetStatistics() {
-        totalQuads = 0L;
-        totalDrawCalls = 0L;
-        totalTextureSwitches = 0L;
+        BufferUploader.drawWithShader(data);
     }
 }
