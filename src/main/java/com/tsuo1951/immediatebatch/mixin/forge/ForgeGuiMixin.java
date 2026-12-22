@@ -3,28 +3,32 @@ package com.tsuo1951.immediatebatch.mixin.forge;
 import com.tsuo1951.immediatebatch.config.ImmediateBatchConfig;
 import com.tsuo1951.immediatebatch.render.AdaptiveHudBatch;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = ForgeGui.class, remap = false)
 public abstract class ForgeGuiMixin {
+
+    @Unique
+    private final AdaptiveHudBatch immediatebatch$hud =
+            new AdaptiveHudBatch();
 
     @Inject(
             method = "renderFood",
             at = @At("HEAD")
     )
     private void immediatebatch$beginFood(
-            int width,
-            int height,
-            GuiGraphics graphics,
             CallbackInfo ci
     ) {
-        if (ImmediateBatchConfig.isFoodBatchingEnabled()) {
-            AdaptiveHudBatch.begin(graphics);
-        }
+        immediatebatch$hud.begin(
+                ImmediateBatchConfig.isFoodBatchingEnabled()
+        );
     }
 
     @Inject(
@@ -32,18 +36,52 @@ public abstract class ForgeGuiMixin {
             at = @At("HEAD")
     )
     private void immediatebatch$beginArmor(
-            GuiGraphics graphics,
-            int width,
-            int height,
             CallbackInfo ci
     ) {
-        if (ImmediateBatchConfig.isArmorBatchingEnabled()) {
-            AdaptiveHudBatch.begin(graphics);
-        }
+        immediatebatch$hud.begin(
+                ImmediateBatchConfig.isArmorBatchingEnabled()
+        );
+    }
+
+    @Redirect(
+            method = {
+                    "renderFood",
+                    "renderArmor"
+            },
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lnet/minecraft/resources/ResourceLocation;IIIIII)V",
+                    remap = true
+            ),
+            require = 6
+    )
+    private void immediatebatch$blit(
+            GuiGraphics graphics,
+            ResourceLocation texture,
+            int x,
+            int y,
+            int u,
+            int v,
+            int width,
+            int height
+    ) {
+        immediatebatch$hud.blit(
+                graphics,
+                texture,
+                x,
+                y,
+                u,
+                v,
+                width,
+                height
+        );
     }
 
     @Inject(
-            method = {"renderFood", "renderArmor"},
+            method = {
+                    "renderFood",
+                    "renderArmor"
+            },
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/blaze3d/systems/RenderSystem;disableBlend()V",
@@ -52,19 +90,9 @@ public abstract class ForgeGuiMixin {
             ),
             require = 2
     )
-    private void immediatebatch$finishBatch(
+    private void immediatebatch$finish(
             CallbackInfo ci
     ) {
-        AdaptiveHudBatch.end();
-    }
-
-    @Inject(
-            method = {"renderFood", "renderArmor"},
-            at = @At("RETURN")
-    )
-    private void immediatebatch$ensureBatchClosed(
-            CallbackInfo ci
-    ) {
-        AdaptiveHudBatch.end();
+        immediatebatch$hud.end();
     }
 }
