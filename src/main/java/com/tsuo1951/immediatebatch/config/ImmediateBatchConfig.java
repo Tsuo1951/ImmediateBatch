@@ -15,6 +15,8 @@ public final class ImmediateBatchConfig {
     public static final ForgeConfigSpec.BooleanValue ITEM_BATCHING;
     public static final ForgeConfigSpec.BooleanValue TEXT_BATCHING;
 
+    public static final ForgeConfigSpec.BooleanValue AE2_TEXT_BATCHING;
+
     static {
         ForgeConfigSpec.Builder builder =
                 new ForgeConfigSpec.Builder();
@@ -46,17 +48,21 @@ public final class ImmediateBatchConfig {
         builder.push("inventory");
 
         ITEM_BATCHING = builder
-                .comment(
-                        "Enable inventory item batching.",
-                        "Groups compatible item models.",
-                        "Experimental optimization."
-                )
+                .comment("Enable inventory item batching.")
                 .define("item_batching", true);
 
         TEXT_BATCHING = builder
+                .comment("Enable inventory text batching.")
+                .define("text_batching", true);
+
+        builder.pop();
+
+        builder.push("ae2");
+
+        AE2_TEXT_BATCHING = builder
                 .comment(
-                        "Enable inventory text batching.",
-                        "Groups compatible item stack counts.",
+                        "Enable Applied Energistics 2 text batching.",
+                        "Groups compatible terminal quantity labels.",
                         "Experimental optimization."
                 )
                 .define("text_batching", true);
@@ -89,6 +95,11 @@ public final class ImmediateBatchConfig {
     public static boolean isTextBatchingEnabled() {
         return ENABLED.get()
                 && TEXT_BATCHING.get();
+    }
+
+    public static boolean isAE2TextBatchingEnabled() {
+        return ENABLED.get()
+                && AE2_TEXT_BATCHING.get();
     }
 
     private ImmediateBatchConfig() {
