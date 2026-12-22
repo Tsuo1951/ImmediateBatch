@@ -5,7 +5,6 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "immediatebatch.refmap.json",
   "client": [
-    "minecraft.GuiGraphicsMixin",
     "forge.ForgeGuiMixin"
   ],
   "injectors": {
