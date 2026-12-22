@@ -1,4 +1,4 @@
-package com.tsuo1951.immediatebatch.mixin;
+package com.tsuo1951.immediatebatch.mixin.forge;
 
 import com.tsuo1951.immediatebatch.render.AdaptiveHudBatch;
 import net.minecraft.client.gui.GuiGraphics;
