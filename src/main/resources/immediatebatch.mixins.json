@@ -6,7 +6,8 @@
   "refmap": "immediatebatch.refmap.json",
   "client": [
     "minecraft.AbstractContainerScreenMixin",
-    "forge.ForgeGuiMixin"
+    "forge.ForgeGuiMixin",
+    "ae2.StackSizeRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1
