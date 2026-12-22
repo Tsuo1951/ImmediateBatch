@@ -1,6 +1,7 @@
 package com.tsuo1951.immediatebatch.mixin.minecraft;
 
 import com.tsuo1951.immediatebatch.render.InventoryBatch;
+import com.tsuo1951.immediatebatch.render.ae2.AE2LabelBatch;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
@@ -64,6 +65,8 @@ public abstract class AbstractContainerScreenMixin {
                 graphics,
                 supported
         );
+
+        AE2LabelBatch.begin(screen);
     }
 
     @Inject(
@@ -106,6 +109,7 @@ public abstract class AbstractContainerScreenMixin {
             CallbackInfo ci
     ) {
         immediatebatch$inventory.flush();
+        AE2LabelBatch.flush();
     }
 
     @Inject(
@@ -120,5 +124,6 @@ public abstract class AbstractContainerScreenMixin {
             CallbackInfo ci
     ) {
         immediatebatch$inventory.end();
+        AE2LabelBatch.end();
     }
 }
