@@ -7,7 +7,9 @@
   "client": [
     "minecraft.AbstractContainerScreenMixin",
     "forge.ForgeGuiMixin",
-    "ae2.StackSizeRendererMixin"
+    "ae2.StackSizeRendererMixin",
+    "ae2.ItemKeyRenderHandlerMixin",
+    "ae2.MEStorageScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
