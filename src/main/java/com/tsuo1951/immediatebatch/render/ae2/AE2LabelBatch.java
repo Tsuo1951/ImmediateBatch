@@ -65,6 +65,8 @@ public final class AE2LabelBatch
             BufferBuilder original
     ) {
         if (!active) {
+            AE2ItemBatch.flush();
+
             return MultiBufferSource.immediate(original);
         }
 
@@ -89,6 +91,8 @@ public final class AE2LabelBatch
         if (instance == null || !instance.pending) {
             return;
         }
+
+        AE2ItemBatch.flush();
 
         instance.flushInternal();
     }
